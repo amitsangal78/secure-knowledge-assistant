@@ -16,35 +16,46 @@ python3 -m venv .venv
 cp .env.example .env
 ```
 
-Edit `.env` so `POSTGRES_PASSWORD` and the password inside `DATABASE_URL` are the same value. The example uses `change-me`. Postgres is required for the audit log and for `docker compose`. The API can answer from the Markdown files without it.
+Edit `.env` so `POSTGRES_PASSWORD` and the password inside `DATABASE_URL` are the same value. The example uses `change-me`. Docker Compose reads this file when it starts.
 
 The first question downloads `sentence-transformers/all-MiniLM-L6-v2` (384 dimensions) from Hugging Face.
 
-## How to run
+## Essential steps for a working demo
 
-Local API, from this directory:
+Do these from this directory, after Install. The demo does not start without the database.
 
-```bash
-.venv/bin/uvicorn ska.api:create_app --factory --host 127.0.0.1 --port 8000
-```
-
-Open `http://127.0.0.1:8000/` for the questions. Open `http://127.0.0.1:8000/mcp` for the page that connects to the MCP server and lists its tools. `GET /` and `GET /health` need no key. Restart that process after a code change. It keeps serving the previous process until you stop it.
-
-To record audit rows, export the variables in `.env` and set `SKA_AUDIT=1` before starting uvicorn. The database must already be up:
+1. Start Postgres. The first launch creates it:
 
 ```bash
 docker compose up -d db
 ```
 
-Postgres listens on `127.0.0.1:5433`. The database is `secure_knowledge`, user `ska`.
+That first launch creates the database `secure_knowledge` and the user `ska`, and keeps them in the `ska_pgdata` volume. Later launches reuse the volume. Postgres listens on `127.0.0.1:5433`. Skip this and the API does not start.
 
-Full stack, API and Postgres together:
+2. Start the API. Startup creates the tables:
 
 ```bash
 docker compose up --build
 ```
 
-That publishes the API on `127.0.0.1:8000`. Stop anything already bound to port 8000 first. The image contains `data/knowledge/documents/` and does not contain `documents-extra/` or `docs/`. Rebuild the image after a corpus or code change.
+Compose sets `SKA_AUDIT=1` and waits until Postgres is healthy. On startup the API creates the `vector` extension, the tables `documents`, `sections`, `api_keys`, and `audit_events`, and inserts the API keys. Audit rows are written as questions are asked. Stop anything already bound to port 8000 first. The image contains `data/knowledge/documents/` and does not contain `documents-extra/` or `docs/`. Rebuild the image after a corpus or code change.
+
+Open `http://127.0.0.1:8000/` for the questions. Open `http://127.0.0.1:8000/mcp` for the page that connects to the MCP server and lists its tools. `GET /` and `GET /health` need no key.
+
+Answers are read from the Markdown files. The database holds the schema, the API keys, and the audit log.
+
+## How to run
+
+The same API, against the database from the steps above:
+
+```bash
+set -a
+source .env
+set +a
+SKA_AUDIT=1 .venv/bin/uvicorn ska.api:create_app --factory --host 127.0.0.1 --port 8000
+```
+
+Restart that process after a code change. It keeps serving the previous process until you stop it.
 
 Tests:
 
