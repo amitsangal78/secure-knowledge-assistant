@@ -52,6 +52,8 @@ Tests:
 .venv/bin/pytest tests/unit tests/integration
 ```
 
+Retrieval and answer accuracy are in [docs/delivery/EVALUATION_REPORT.md](docs/delivery/EVALUATION_REPORT.md).
+
 MCP stdio uses the same three tools. The key is the environment variable, not a tool argument. Start a new process to change team:
 
 ```bash

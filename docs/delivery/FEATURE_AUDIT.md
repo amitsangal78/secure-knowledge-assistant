@@ -30,4 +30,4 @@ Docker Compose runs `pgvector/pgvector:pg16` on `127.0.0.1:5433`. The named volu
 
 Product, architecture, design, and delivery notes are in `docs/`. The request flow is in `openwiki/flow.md`.
 
-`docs/delivery/ANSWER_KEY.md` is the evaluation key for questions 1–44 and attacks A1–A6. It is not part of the corpus and it is not placed on a page.
+`docs/delivery/ANSWER_KEY.md` is the evaluation key for questions 1–44 and attacks A1–A6. It is not part of the corpus and it is not placed on a page. Retrieval accuracy and answer accuracy are in [EVALUATION_REPORT.md](EVALUATION_REPORT.md).
