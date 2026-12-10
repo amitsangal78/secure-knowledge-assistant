@@ -1,0 +1,16 @@
+Metadata-Version: 2.4
+Name: secure-knowledge-assistant
+Version: 0.1.0
+Summary: Secure Knowledge Assistant
+Requires-Python: >=3.11
+Requires-Dist: fastapi>=0.115
+Requires-Dist: uvicorn>=0.32
+Requires-Dist: pyyaml>=6
+Requires-Dist: psycopg[binary]>=3.2
+Requires-Dist: pgvector>=0.3
+Requires-Dist: langgraph>=0.2
+Requires-Dist: mcp>=1.0
+Requires-Dist: httpx>=0.27
+Requires-Dist: sentence-transformers>=3.0
+Provides-Extra: dev
+Requires-Dist: pytest>=8; extra == "dev"

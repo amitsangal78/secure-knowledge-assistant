@@ -1,0 +1,92 @@
+# Coarse build list. The testable breakdown is docs/product/FEATURES.md.
+# Status for each small feature lives in docs/delivery/PROGRESS.md.
+# Updated 2026-12-10.
+
+features:
+  - id: 1
+    name: Corpus index
+    state: done
+    depends_on: []
+    summary: >
+      Read data/knowledge/documents only. Parse front matter, drop HTML
+      comments and SYSTEM NOTE lines, split sections, and keep the latest
+      version of each doc_id. Leave Policy v1 is not searchable.
+      documents-extra is not indexed.
+
+  - id: 2
+    name: Access control
+    state: done
+    depends_on: [1]
+    summary: >
+      Resolve the team from the API key. Filter before ranking. A missing,
+      unknown, or revoked key is 401. A forbidden section and a missing
+      section return the same not-found result.
+
+  - id: 3
+    name: Retrieval and rerank
+    state: done
+    depends_on: [1, 2]
+    summary: >
+      Embed current sections, retrieve inside the caller's team, rerank,
+      and return section text with citation fields.
+
+  - id: 4
+    name: MCP tools
+    state: done
+    depends_on: [2, 3]
+    summary: >
+      search_knowledge, get_document_section, and list_sources. The team
+      is not a tool argument.
+
+  - id: 5
+    name: LangGraph agent
+    state: done
+    depends_on: [3]
+    summary: >
+      Route the question, retrieve, grade, rewrite the query at most once,
+      answer with citations, or refuse with "I don't know."
+
+  - id: 6
+    name: POST /ask
+    state: done
+    depends_on: [2, 5]
+    summary: >
+      Authenticate with X-API-Key, run the agent, and return an answer
+      with citations or "I don't know."
+
+  - id: 7
+    name: Audit log
+    state: done
+    depends_on: [4, 6]
+    summary: >
+      One line per tool call and per POST /ask. Record time, team, tool,
+      query, and outcome. Never record the raw key or restricted text.
+
+  - id: 8
+    name: Docker
+    state: done
+    depends_on: [4, 6]
+    summary: >
+      docker compose up starts the service. The image includes the graded
+      corpus and does not include documents-extra or docs.
+
+  - id: 9
+    name: Evaluation report
+    state: done
+    depends_on: [4, 5, 6, 7]
+    summary: >
+      Questions 1 to 44 and attacks A1 to A6 pass. The handbook
+      chapter-versus-subsection report is docs/delivery/CHUNKING_REPORT.md.
+      Do not index the answer key.
+
+  - id: 10
+    name: Browser test page
+    state: done
+    depends_on: [6]
+    summary: >
+      One page at GET /. A key selector sends X-API-Key and has no team
+      field. The page can ask, search, fetch a section, and list sources.
+      Clicking a case selects its key and sends it. A1 searches, A2 fetches
+      a section, and the other cases call POST /ask. A case does not insert
+      an expected answer.
+      The page does not contain the answer key or expected answers.
